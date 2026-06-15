@@ -1,0 +1,1 @@
+ C:\\Users\\david\\Desktop\\notas\\notas\\notas\\.dart_tool\\flutter_build\\f7f2011e07c52e23bc4748550db11070\\native_assets.json: 
