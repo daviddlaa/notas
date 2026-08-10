@@ -39,6 +39,7 @@ generated/
 **/.flutter-plugins-dependencies
 **/.symlinks/
 **/analysis_options.yaml
+.dart_tool/
 .pub-cache/
 .pub/
 coverage/
