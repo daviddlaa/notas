@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =======================================================
+    //  NOTAS
+    //  Cada usuario solo puede leer/escribir sus propias notas
+    // =======================================================
+    match /notes/{noteId} {
+
+      // Leer: solo el propietario puede leer su nota
+      allow read: if request.auth != null
+        && request.auth.uid == resource.data.userId;
+
+      // Crear: ownership + validación de campos
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.userId
+        && request.resource.data.userId is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 200000
+        && request.resource.data.createdAt is string;
+
+      // Actualizar: solo el propietario, userId inmutable, validar campos
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.userId
+        && request.auth.uid == request.resource.data.userId
+        && request.resource.data.userId is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 200000;
+
+      // Eliminar: solo el propietario puede borrar
+      allow delete: if request.auth != null
+        && request.auth.uid == resource.data.userId;
+    }
+
+    // =======================================================
+    //  NOTAS IMPORTADAS (QR)
+    //  Solo quien importó puede leer. Son inmutables.
+    // =======================================================
+    match /imported_notes/{noteId} {
+      // Leer: solo quien importó puede ver el registro
+      allow read: if request.auth != null
+        && request.auth.uid == resource.data.importedByUserId;
+
+      // Crear: ownership + validación de campos
+      allow create: if request.auth != null
+        && request.auth.uid == request.resource.data.importedByUserId
+        && request.resource.data.importedByUserId is string
+        && request.resource.data.contentHash is string
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 300
+        && request.resource.data.importedAt is string;
+
+      // Las imported_notes son registros de auditoría inmutables
+      allow update, delete: if false;
+    }
+
+    // =======================================================
+    //  NEGAR TODO LO DEMÁS
+    //  Cualquier colección no listada explícitamente se niega
+    // =======================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
